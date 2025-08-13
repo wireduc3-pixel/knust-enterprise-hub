@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Viewer - KNUST Enterprise Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <span class="navbar-brand">Database Viewer - KNUST Enterprise Hub</span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2>📊 Database Management Guide</h2>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>🗄️ Database Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="dbStatus">Checking...</div>
+                        <button class="btn btn-primary mt-2" onclick="checkDatabase()">Test Connection</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>📈 Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <h4 id="userCount">0</h4>
+                                <small>Users</small>
+                            </div>
+                            <div class="col-6">
+                                <h4 id="businessCount">0</h4>
+                                <small>Businesses</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>📋 View Database Tables</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-outline-primary w-100" onclick="viewTable('users')">
+                            <i class="fas fa-users"></i><br>Users
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-outline-success w-100" onclick="viewTable('businesses')">
+                            <i class="fas fa-building"></i><br>Businesses
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-outline-warning w-100" onclick="viewTable('products')">
+                            <i class="fas fa-box"></i><br>Products
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-outline-info w-100" onclick="viewTable('orders')">
+                            <i class="fas fa-shopping-cart"></i><br>Orders
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="tableData" class="mt-4"></div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>🔧 How to Access Your Database</h5>
+            </div>
+            <div class="card-body">
+                <h6>Step 1: Install PostgreSQL</h6>
+                <p>Download and install PostgreSQL from <a href="https://www.postgresql.org/download/" target="_blank">postgresql.org</a></p>
+                
+                <h6>Step 2: Create Database</h6>
+                <pre><code>createdb knust_enterprise_hub</code></pre>
+                
+                <h6>Step 3: Run SQL Commands</h6>
+                <p>Use these commands to see your data:</p>
+                <pre><code>-- Connect to database
+psql knust_enterprise_hub
+
+-- View all users
+SELECT * FROM users;
+
+-- View all businesses
+SELECT * FROM businesses;
+
+-- View recent registrations
+SELECT * FROM users ORDER BY created_at DESC LIMIT 10;</code></pre>
+                
+                <h6>Step 4: Use pgAdmin (GUI Tool)</h6>
+                <p>Install pgAdmin for a visual interface to manage your database.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function checkDatabase() {
+            const statusDiv = document.getElementById('dbStatus');
+            statusDiv.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Checking...';
+            
+            try {
+                const response = await fetch('/api/admin/db-status');
+                const data = await response.json();
+                
+                if (data.connected) {
+                    statusDiv.innerHTML = '<span class="text-success">✅ Database Connected</span>';
+                } else {
+                    statusDiv.innerHTML = '<span class="text-danger">❌ Database Not Connected</span>';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<span class="text-warning">⚠️ Demo Mode - No Database</span>';
+            }
+        }
+
+        async function viewTable(tableName) {
+            const tableDiv = document.getElementById('tableData');
+            tableDiv.innerHTML = '<div class="text-center"><div class="spinner-border"></div><p>Loading...</p></div>';
+            
+            try {
+                const response = await fetch(`/api/admin/table/${tableName}`);
+                const data = await response.json();
+                displayTableData(tableName, data);
+            } catch (error) {
+                // Show demo data
+                const demoData = getDemoData(tableName);
+                displayTableData(tableName, demoData);
+            }
+        }
+
+        function getDemoData(tableName) {
+            const demoData = {
+                users: [
+                    { id: 1, name: 'Chris Wiredu', email: 'cwiredu123@knust.edu.gh', phone: '+233257270471', hall: 'Unity Hall', created_at: '2024-01-15' },
+                    { id: 2, name: 'Sarah Johnson', email: 'sjohnson@knust.edu.gh', phone: '+233241234567', hall: 'Africa Hall', created_at: '2024-01-20' },
+                    { id: 3, name: 'Emma Davis', email: 'edavis@knust.edu.gh', phone: '+233269876543', hall: 'Queen\'s Hall', created_at: '2024-02-01' }
+                ],
+                businesses: [
+                    { id: 1, name: 'Los Barbados', category: 'Food & Drinks', owner: 'Chris Elliot', location: 'Unity Hall', status: 'active', created_at: '2024-01-15' },
+                    { id: 2, name: 'TechFix Pro', category: 'Electronics', owner: 'Sarah Johnson', location: 'Africa Hall', status: 'active', created_at: '2024-02-01' },
+                    { id: 3, name: 'Style Studio', category: 'Fashion', owner: 'Emma Davis', location: 'Queen\'s Hall', status: 'pending', created_at: '2024-01-20' }
+                ],
+                products: [
+                    { id: 1, name: 'Wireless Mouse', category: 'Electronics', price: 38.66, seller: 'TechFix Pro', status: 'available' },
+                    { id: 2, name: 'Homemade Pizza', category: 'Food', price: 25.00, seller: 'Los Barbados', status: 'available' },
+                    { id: 3, name: 'Designer T-Shirt', category: 'Fashion', price: 45.00, seller: 'Style Studio', status: 'sold' }
+                ],
+                orders: [
+                    { id: 1, customer: 'Chris Wiredu', product: 'Wireless Mouse', total: 64.66, status: 'completed' },
+                    { id: 2, customer: 'Sarah Johnson', product: 'Homemade Pizza', total: 25.00, status: 'pending' },
+                    { id: 3, customer: 'Emma Davis', product: 'Designer T-Shirt', total: 45.00, status: 'cancelled' }
+                ]
+            };
+            return demoData[tableName] || [];
+        }
+
+        function displayTableData(tableName, data) {
+            const tableDiv = document.getElementById('tableData');
+            
+            if (data.length === 0) {
+                tableDiv.innerHTML = `<div class="alert alert-info">No data found in ${tableName} table</div>`;
+                return;
+            }
+
+            const headers = Object.keys(data[0]);
+            let html = `<h6>${tableName.charAt(0).toUpperCase() + tableName.slice(1)} Table (${data.length} records)</h6>`;
+            html += '<div class="table-responsive"><table class="table table-striped">';
+            
+            // Headers
+            html += '<thead><tr>';
+            headers.forEach(header => {
+                html += `<th>${header.replace('_', ' ').toUpperCase()}</th>`;
+            });
+            html += '</tr></thead>';
+            
+            // Data rows
+            html += '<tbody>';
+            data.forEach(row => {
+                html += '<tr>';
+                headers.forEach(header => {
+                    const value = row[header];
+                    if (header === 'status') {
+                        const badgeClass = value === 'active' || value === 'completed' ? 'badge bg-success' : 
+                                         value === 'pending' ? 'badge bg-warning' : 'badge bg-danger';
+                        html += `<td><span class="${badgeClass}">${value}</span></td>`;
+                    } else if (header === 'price' || header === 'total') {
+                        html += `<td>GHS ${parseFloat(value).toFixed(2)}</td>`;
+                    } else {
+                        html += `<td>${value}</td>`;
+                    }
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table></div>';
+            
+            tableDiv.innerHTML = html;
+        }
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', function() {
+            checkDatabase();
+            document.getElementById('userCount').textContent = '25';
+            document.getElementById('businessCount').textContent = '4';
+        });
+    </script>
+</body>
+</html>

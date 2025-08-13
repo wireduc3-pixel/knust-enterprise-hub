@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Manager - KNUST Enterprise Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .db-card {
+            transition: transform 0.2s;
+            border-left: 4px solid #007bff;
+        }
+        .db-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .table-responsive {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+        .search-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .export-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+        .export-btn:hover {
+            background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="img2/knust.PNG" alt="knust logo" style="height: 40px;">   
+                <img src="img2/kselogo.png" alt="kselogo" class="logo" style="height: 40px;">
+                <div class="headertext text-white">KNUST Enterprise Hub - Database Manager</div>
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text text-white">
+                    <i class="fas fa-database me-2"></i>Database Management
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Database Manager Content -->
+    <div class="container-fluid py-4">
+        <div class="container">
+            <!-- Header -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1 class="text-primary mb-2">
+                        <i class="fas fa-database me-3"></i>Database Manager
+                    </h1>
+                    <p class="text-muted">View and manage all user registrations, business creations, and platform data</p>
+                </div>
+            </div>
+
+            <!-- Database Connection Status -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Database Status:</strong> 
+                        <span id="dbStatus">Checking connection...</span>
+                        <button class="btn btn-sm btn-outline-primary ms-3" onclick="testDatabaseConnection()">
+                            <i class="fas fa-sync-alt me-1"></i>Test Connection
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0" id="totalUsers">0</h4>
+                                <p class="mb-0">Total Users</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-users fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0" id="totalBusinesses">0</h4>
+                                <p class="mb-0">Total Businesses</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-building fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0" id="totalProducts">0</h4>
+                                <p class="mb-0">Total Products</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-box fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0" id="totalOrders">0</h4>
+                                <p class="mb-0">Total Orders</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-shopping-cart fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Tables Navigation -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-table me-2 text-primary"></i>Database Tables
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="db-card card h-100" onclick="loadTableData('users')">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                                            <h6>Users Table</h6>
+                                            <p class="text-muted small">User registrations and profiles</p>
+                                            <span class="badge bg-primary" id="usersCount">0 records</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="db-card card h-100" onclick="loadTableData('businesses')">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-building fa-3x text-success mb-3"></i>
+                                            <h6>Businesses Table</h6>
+                                            <p class="text-muted small">Business registrations</p>
+                                            <span class="badge bg-success" id="businessesCount">0 records</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="db-card card h-100" onclick="loadTableData('products')">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-box fa-3x text-warning mb-3"></i>
+                                            <h6>Products Table</h6>
+                                            <p class="text-muted small">Product listings</p>
+                                            <span class="badge bg-warning text-dark" id="productsCount">0 records</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="db-card card h-100" onclick="loadTableData('orders')">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-shopping-cart fa-3x text-info mb-3"></i>
+                                            <h6>Orders Table</h6>
+                                            <p class="text-muted small">Purchase orders</p>
+                                            <span class="badge bg-info" id="ordersCount">0 records</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Table Section -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-list me-2 text-primary"></i>
+                                <span id="tableTitle">Select a table to view data</span>
+                            </h5>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary me-2" onclick="refreshTableData()">
+                                    <i class="fas fa-sync-alt me-1"></i>Refresh
+                                </button>
+                                <button class="btn btn-sm export-btn" onclick="exportTableData()">
+                                    <i class="fas fa-download me-1"></i>Export CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Search and Filter -->
+                            <div class="search-box" id="searchBox" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <input type="text" class="form-control" id="searchInput" placeholder="Search records...">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select class="form-select" id="filterColumn">
+                                            <option value="">All Columns</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-primary w-100" onclick="performSearch()">
+                                            <i class="fas fa-search me-1"></i>Search
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Data Table -->
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="dataTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th colspan="5" class="text-center text-muted">
+                                                <i class="fas fa-database fa-2x mb-3"></i>
+                                                <p>Select a database table from above to view its data</p>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Data will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Pagination -->
+                            <nav aria-label="Table pagination" id="pagination" style="display: none;">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item">
+                                        <a class="page-link" href="#" onclick="changePage('prev')">Previous</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <span class="page-link" id="pageInfo">Page 1 of 1</span>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="#" onclick="changePage('next')">Next</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Operations -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-tools me-2 text-primary"></i>Database Operations
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <button class="btn btn-outline-primary w-100" onclick="backupDatabase()">
+                                        <i class="fas fa-download me-2"></i>Backup Database
+                                    </button>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <button class="btn btn-outline-warning w-100" onclick="showDatabaseLogs()">
+                                        <i class="fas fa-file-alt me-2"></i>View Logs
+                                    </button>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <button class="btn btn-outline-info w-100" onclick="showDatabaseSchema()">
+                                        <i class="fas fa-sitemap me-2"></i>Database Schema
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Schema Modal -->
+    <div class="modal fade" id="schemaModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Database Schema</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="schemaContent">
+                        <!-- Schema will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Database Manager JavaScript
+        class DatabaseManager {
+            constructor() {
+                this.currentTable = null;
+                this.currentData = [];
+                this.currentPage = 1;
+                this.itemsPerPage = 10;
+                this.init();
+            }
+
+            async init() {
+                await this.testConnection();
+                await this.loadStatistics();
+                this.setupEventListeners();
+            }
+
+            async testConnection() {
+                try {
+                    const response = await fetch('/api/admin/db-status');
+                    const data = await response.json();
+                    
+                    const statusElement = document.getElementById('dbStatus');
+                    if (data.connected) {
+                        statusElement.innerHTML = '<span class="text-success">Connected ✓</span>';
+                        statusElement.className = 'text-success';
+                    } else {
+                        statusElement.innerHTML = '<span class="text-danger">Disconnected ✗</span>';
+                        statusElement.className = 'text-danger';
+                    }
+                } catch (error) {
+                    document.getElementById('dbStatus').innerHTML = '<span class="text-warning">Demo Mode (No Database)</span>';
+                }
+            }
+
+            async loadStatistics() {
+                try {
+                    const response = await fetch('/api/admin/stats');
+                    const stats = await response.json();
+                    
+                    document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+                    document.getElementById('totalBusinesses').textContent = stats.totalBusinesses || 0;
+                    document.getElementById('totalProducts').textContent = stats.totalProducts || 0;
+                    document.getElementById('totalOrders').textContent = stats.totalOrders || 0;
+                    
+                    // Update table counts
+                    document.getElementById('usersCount').textContent = `${stats.totalUsers || 0} records`;
+                    document.getElementById('businessesCount').textContent = `${stats.totalBusinesses || 0} records`;
+                    document.getElementById('productsCount').textContent = `${stats.totalProducts || 0} records`;
+                    document.getElementById('ordersCount').textContent = `${stats.totalOrders || 0} records`;
+                } catch (error) {
+                    console.log('Using demo data for statistics');
+                    // Use demo data
+                    document.getElementById('totalUsers').textContent = '25';
+                    document.getElementById('totalBusinesses').textContent = '4';
+                    document.getElementById('totalProducts').textContent = '12';
+                    document.getElementById('totalOrders').textContent = '8';
+                }
+            }
+
+            async loadTableData(tableName) {
+                this.currentTable = tableName;
+                document.getElementById('tableTitle').textContent = `${tableName.charAt(0).toUpperCase() + tableName.slice(1)} Table`;
+                document.getElementById('searchBox').style.display = 'block';
+                document.getElementById('pagination').style.display = 'block';
+
+                try {
+                    const response = await fetch(`/api/admin/table/${tableName}`);
+                    const data = await response.json();
+                    this.currentData = data;
+                    this.renderTable();
+                } catch (error) {
+                    // Use demo data
+                    this.currentData = this.getDemoData(tableName);
+                    this.renderTable();
+                }
+            }
+
+            getDemoData(tableName) {
+                const demoData = {
+                    users: [
+                        { id: 1, name: 'Chris Wiredu', email: 'cwiredu123@knust.edu.gh', phone: '+233257270471', hall: 'Unity Hall', created_at: '2024-01-15' },
+                        { id: 2, name: 'Sarah Johnson', email: 'sjohnson@knust.edu.gh', phone: '+233241234567', hall: 'Africa Hall', created_at: '2024-01-20' },
+                        { id: 3, name: 'Emma Davis', email: 'edavis@knust.edu.gh', phone: '+233269876543', hall: 'Queen\'s Hall', created_at: '2024-02-01' }
+                    ],
+                    businesses: [
+                        { id: 1, name: 'Los Barbados', category: 'Food & Drinks', owner: 'Chris Elliot', location: 'Unity Hall', status: 'active', created_at: '2024-01-15' },
+                        { id: 2, name: 'TechFix Pro', category: 'Electronics', owner: 'Sarah Johnson', location: 'Africa Hall', status: 'active', created_at: '2024-02-01' },
+                        { id: 3, name: 'Style Studio', category: 'Fashion', owner: 'Emma Davis', location: 'Queen\'s Hall', status: 'pending', created_at: '2024-01-20' }
+                    ],
+                    products: [
+                        { id: 1, name: 'Wireless Mouse', category: 'Electronics', price: 38.66, seller: 'TechFix Pro', status: 'available', created_at: '2024-02-01' },
+                        { id: 2, name: 'Homemade Pizza', category: 'Food', price: 25.00, seller: 'Los Barbados', status: 'available', created_at: '2024-01-15' },
+                        { id: 3, name: 'Designer T-Shirt', category: 'Fashion', price: 45.00, seller: 'Style Studio', status: 'sold', created_at: '2024-01-20' }
+                    ],
+                    orders: [
+                        { id: 1, customer: 'Chris Wiredu', product: 'Wireless Mouse', total: 64.66, status: 'completed', created_at: '2024-02-01' },
+                        { id: 2, customer: 'Sarah Johnson', product: 'Homemade Pizza', total: 25.00, status: 'pending', created_at: '2024-01-25' },
+                        { id: 3, customer: 'Emma Davis', product: 'Designer T-Shirt', total: 45.00, status: 'cancelled', created_at: '2024-01-22' }
+                    ]
+                };
+                return demoData[tableName] || [];
+            }
+
+            renderTable() {
+                const table = document.getElementById('dataTable');
+                const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+                const endIndex = startIndex + this.itemsPerPage;
+                const pageData = this.currentData.slice(startIndex, endIndex);
+
+                if (pageData.length === 0) {
+                    table.innerHTML = `
+                        <thead class="table-light">
+                            <tr>
+                                <th colspan="5" class="text-center text-muted">
+                                    <i class="fas fa-inbox fa-2x mb-3"></i>
+                                    <p>No data found in ${this.currentTable} table</p>
+                                </th>
+                            </tr>
+                        </thead>
+                    `;
+                    return;
+                }
+
+                // Create table headers
+                const headers = Object.keys(pageData[0]);
+                let headerHtml = '<thead class="table-light"><tr>';
+                headers.forEach(header => {
+                    headerHtml += `<th>${header.replace('_', ' ').toUpperCase()}</th>`;
+                });
+                headerHtml += '</tr></thead>';
+
+                // Create table body
+                let bodyHtml = '<tbody>';
+                pageData.forEach(row => {
+                    bodyHtml += '<tr>';
+                    headers.forEach(header => {
+                        const value = row[header];
+                        if (header === 'status') {
+                            const badgeClass = value === 'active' || value === 'completed' ? 'bg-success' : 
+                                             value === 'pending' ? 'bg-warning' : 'bg-danger';
+                            bodyHtml += `<td><span class="badge ${badgeClass} status-badge">${value}</span></td>`;
+                        } else if (header === 'price' || header === 'total') {
+                            bodyHtml += `<td>GHS ${parseFloat(value).toFixed(2)}</td>`;
+                        } else {
+                            bodyHtml += `<td>${value}</td>`;
+                        }
+                    });
+                    bodyHtml += '</tr>';
+                });
+                bodyHtml += '</tbody>';
+
+                table.innerHTML = headerHtml + bodyHtml;
+
+                // Update pagination
+                this.updatePagination();
+            }
+
+            updatePagination() {
+                const totalPages = Math.ceil(this.currentData.length / this.itemsPerPage);
+                document.getElementById('pageInfo').textContent = `Page ${this.currentPage} of ${totalPages}`;
+            }
+
+            changePage(direction) {
+                const totalPages = Math.ceil(this.currentData.length / this.itemsPerPage);
+                
+                if (direction === 'prev' && this.currentPage > 1) {
+                    this.currentPage--;
+                } else if (direction === 'next' && this.currentPage < totalPages) {
+                    this.currentPage++;
+                }
+                
+                this.renderTable();
+            }
+
+            performSearch() {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const filterColumn = document.getElementById('filterColumn').value;
+                
+                if (!searchTerm) {
+                    this.renderTable();
+                    return;
+                }
+
+                const filteredData = this.currentData.filter(row => {
+                    if (filterColumn) {
+                        return row[filterColumn] && row[filterColumn].toString().toLowerCase().includes(searchTerm);
+                    } else {
+                        return Object.values(row).some(value => 
+                            value && value.toString().toLowerCase().includes(searchTerm)
+                        );
+                    }
+                });
+
+                this.currentData = filteredData;
+                this.currentPage = 1;
+                this.renderTable();
+            }
+
+            exportTableData() {
+                if (!this.currentData.length) {
+                    alert('No data to export');
+                    return;
+                }
+
+                const headers = Object.keys(this.currentData[0]);
+                const csvContent = [
+                    headers.join(','),
+                    ...this.currentData.map(row => 
+                        headers.map(header => `"${row[header]}"`).join(',')
+                    )
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${this.currentTable}_data.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            }
+
+            setupEventListeners() {
+                // Search input event listener
+                document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.performSearch();
+                    }
+                });
+            }
+        }
+
+        // Global functions
+        let dbManager;
+
+        function testDatabaseConnection() {
+            dbManager.testConnection();
+        }
+
+        function loadTableData(tableName) {
+            dbManager.loadTableData(tableName);
+        }
+
+        function refreshTableData() {
+            if (dbManager.currentTable) {
+                dbManager.loadTableData(dbManager.currentTable);
+            }
+        }
+
+        function exportTableData() {
+            dbManager.exportTableData();
+        }
+
+        function performSearch() {
+            dbManager.performSearch();
+        }
+
+        function changePage(direction) {
+            dbManager.changePage(direction);
+        }
+
+        function backupDatabase() {
+            alert('Database backup functionality would be implemented here.\n\nIn a real application, this would:\n1. Create a timestamped backup\n2. Export all data to SQL file\n3. Compress and store backup\n4. Send backup to cloud storage');
+        }
+
+        function showDatabaseLogs() {
+            alert('Database logs would be displayed here.\n\nThis would show:\n- User registration attempts\n- Business creation logs\n- Error logs\n- Performance metrics\n- Security events');
+        }
+
+        function showDatabaseSchema() {
+            const schemaContent = `
+                <h6>Database Schema Overview</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Users Table</h6>
+                        <ul class="list-unstyled">
+                            <li><code>id</code> - Primary Key</li>
+                            <li><code>name</code> - User's full name</li>
+                            <li><code>email</code> - Email address</li>
+                            <li><code>phone</code> - Phone number</li>
+                            <li><code>hall</code> - Hall of residence</li>
+                            <li><code>created_at</code> - Registration date</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Businesses Table</h6>
+                        <ul class="list-unstyled">
+                            <li><code>id</code> - Primary Key</li>
+                            <li><code>name</code> - Business name</li>
+                            <li><code>category</code> - Business category</li>
+                            <li><code>owner</code> - Owner name</li>
+                            <li><code>location</code> - Business location</li>
+                            <li><code>status</code> - Active/Pending/Inactive</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h6>Products Table</h6>
+                        <ul class="list-unstyled">
+                            <li><code>id</code> - Primary Key</li>
+                            <li><code>name</code> - Product name</li>
+                            <li><code>category</code> - Product category</li>
+                            <li><code>price</code> - Product price</li>
+                            <li><code>seller</code> - Seller name</li>
+                            <li><code>status</code> - Available/Sold</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Orders Table</h6>
+                        <ul class="list-unstyled">
+                            <li><code>id</code> - Primary Key</li>
+                            <li><code>customer</code> - Customer name</li>
+                            <li><code>product</code> - Product name</li>
+                            <li><code>total</code> - Order total</li>
+                            <li><code>status</code> - Order status</li>
+                            <li><code>created_at</code> - Order date</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('schemaContent').innerHTML = schemaContent;
+            new bootstrap.Modal(document.getElementById('schemaModal')).show();
+        }
+
+        // Initialize database manager
+        document.addEventListener('DOMContentLoaded', function() {
+            dbManager = new DatabaseManager();
+        });
+    </script>
+</body>
+</html>
